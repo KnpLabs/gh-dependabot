@@ -47,10 +47,10 @@ You can ask Dependabot to rebase its PRs that have conflicts or failing checks:
 gh dependabot rebase [PR's number...]
 ```
 
-You can close an open Dependabot PR by number:
+You can close specific Dependabot PRs or omit the numbers to close all open Dependabot PRs:
 
 ```bash
-gh dependabot close <number>
+gh dependabot close [PR's number...]
 ```
 
 Review Dependabot PRs one by one in the terminal:

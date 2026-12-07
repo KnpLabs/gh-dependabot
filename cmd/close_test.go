@@ -1,56 +1,47 @@
 package cmd
 
 import (
-	"errors"
 	"testing"
+
+	"github.com/knplabs/gh-dependabot/internal/dependabot"
 )
 
 func TestCloseCommand(t *testing.T) {
 	tests := []struct {
 		name      string
 		args      []string
-		viewErr   error
-		closeErr  error
-		wantErr   string
+		want      string
 		wantCalls []string
 	}{
 		{
-			name:      "closes the specified Dependabot PR",
-			args:      []string{"close", "42"},
-			wantCalls: []string{"OpenDependabotPR 42", "Close 42"},
+			name:      "closes all open Dependabot PRs without arguments",
+			want:      "Closing PR #1...\nPR #1 closed.\nClosing PR #2...\nPR #2 closed.\nClosing PR #3...\nPR #3 closed.\n",
+			wantCalls: []string{"ListOpenDependabotPRs", "Close 1", "Close 2", "Close 3"},
 		},
 		{
-			name:    "requires a PR number",
-			args:    []string{"close"},
-			wantErr: "accepts 1 arg(s), received 0",
+			name:      "closes one specified PR",
+			args:      []string{"2"},
+			want:      "Closing PR #2...\nPR #2 closed.\n",
+			wantCalls: []string{"ListOpenDependabotPRs", "Close 2"},
 		},
 		{
-			name:      "rejects a PR outside Dependabot scope",
-			args:      []string{"close", "42"},
-			viewErr:   errors.New("pull request #42 is not a Dependabot pull request"),
-			wantErr:   "pull request #42 is not a Dependabot pull request",
-			wantCalls: []string{"OpenDependabotPR 42"},
-		},
-		{
-			name:      "reports a failed close",
-			args:      []string{"close", "42"},
-			closeErr:  errors.New("permission denied"),
-			wantErr:   "failed to close PR #42: permission denied",
-			wantCalls: []string{"OpenDependabotPR 42", "Close 42"},
+			name:      "closes only matching PRs and deduplicates numbers",
+			args:      []string{"1", "3", "1", "42"},
+			want:      "Closing PR #1...\nPR #1 closed.\nClosing PR #3...\nPR #3 closed.\n",
+			wantCalls: []string{"ListOpenDependabotPRs", "Close 1", "Close 3"},
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			client := newFakeClient(t)
-			client.viewErr = tt.viewErr
-			client.closeErr = map[int]error{42: tt.closeErr}
-
-			got := runCommand(t, tt.args...)
-			if tt.wantErr == "" {
-				assertOutput(t, got, "PR #42 closed.\n", "")
-			} else {
-				assertCommandError(t, got, tt.wantErr)
+			client.prs = []dependabot.PullRequest{
+				{Number: 1, Checks: dependabot.CheckFailing},
+				{Number: 2, Mergeable: dependabot.Conflicting},
+				{Number: 3},
 			}
+
+			got := runCommand(t, append([]string{"close"}, tt.args...)...)
+			assertOutput(t, got, tt.want, "")
 			client.assertCalls(t, tt.wantCalls)
 		})
 	}
