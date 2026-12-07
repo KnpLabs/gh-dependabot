@@ -23,7 +23,7 @@ The footer shows the default action for Enter based on CI status:
 
 Press r to post a "@dependabot rebase" comment on the current PR and move
 on; this is independent of approve/merge and is available whatever the CI
-status.
+status. Press c to close the current PR and move on.
 
 Skipping has no GitHub side effect: the PR is left untouched and can be
 reviewed again on the next run. A summary lists approved and skipped PR

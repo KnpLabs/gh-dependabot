@@ -21,6 +21,7 @@ type Client interface {
 	AllowedMergeMethods() (dependabot.AllowedMergeMethods, error)
 	Approve(number int) error
 	Merge(number int, method dependabot.MergeMethod, deleteBranch bool) error
+	Close(number int) error
 	RequestRebase(number int) error
 	Diff(number int) (string, error)
 }
@@ -78,6 +79,11 @@ func (c *client) Merge(number int, method dependabot.MergeMethod, deleteBranch b
 func (c *client) isConflicting(number int) bool {
 	stdout, err := c.run("pr", "view", strconv.Itoa(number), "--json", "mergeable", "--jq", ".mergeable")
 	return err == nil && dependabot.Mergeability(strings.TrimSpace(stdout)) == dependabot.Conflicting
+}
+
+func (c *client) Close(number int) error {
+	_, err := c.run("pr", "close", strconv.Itoa(number))
+	return err
 }
 
 func (c *client) RequestRebase(number int) error {

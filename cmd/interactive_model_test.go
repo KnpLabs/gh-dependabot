@@ -84,6 +84,7 @@ func (d *tuiDriver) assertState(want tuiState) {
 	got := tuiState{
 		approved: d.model.approved,
 		merged:   d.model.merged,
+		closed:   d.model.closed,
 		rebased:  d.model.rebased,
 		skipped:  d.model.skipped,
 		failed:   failedNumbers(d.model),
@@ -98,6 +99,7 @@ func (d *tuiDriver) assertState(want tuiState) {
 type tuiState struct {
 	approved []int
 	merged   []int
+	closed   []int
 	rebased  []int
 	skipped  []int
 	failed   []string
@@ -114,6 +116,7 @@ func failedNumbers(m interactiveModel) []string {
 		{"approve", m.approveFailed},
 		{"merge", m.mergeFailed},
 		{"rebase", m.rebaseFailed},
+		{"close", m.closeFailed},
 	} {
 		for _, f := range group.failures {
 			failed = append(failed, fmt.Sprintf("%s #%d: %v", group.kind, f.number, f.err))
@@ -321,6 +324,7 @@ func TestInteractiveKeys(t *testing.T) {
 		name      string
 		merge     bool
 		mergeErr  map[int]error
+		closeErr  map[int]error
 		rebaseErr map[int]error
 		keys      []string
 		want      tuiState
@@ -422,6 +426,20 @@ func TestInteractiveKeys(t *testing.T) {
 			},
 		},
 		{
+			name:      "c closes the current PR and moves on without approving or merging",
+			keys:      []string{"c", "n"},
+			merge:     true,
+			want:      tuiState{closed: []int{1}, skipped: []int{5}, quit: true},
+			wantCalls: []string{"ListOpenDependabotPRs", "Diff 1", "Close 1", "Diff 5"},
+		},
+		{
+			name:      "C reports a failed close on the last PR",
+			keys:      []string{"n", "C"},
+			closeErr:  map[int]error{5: errors.New("permission denied")},
+			want:      tuiState{skipped: []int{1}, failed: []string{"close #5: permission denied"}, quit: true},
+			wantCalls: []string{"ListOpenDependabotPRs", "Diff 1", "Diff 5", "Close 5"},
+		},
+		{
 			name: "q quits right away when nothing is in flight",
 			keys: []string{"n", "q"},
 			want: tuiState{skipped: []int{1}, quit: true},
@@ -439,6 +457,7 @@ func TestInteractiveKeys(t *testing.T) {
 				m.deleteBranch = true
 			})
 			d.client.mergeErr = tt.mergeErr
+			d.client.closeErr = tt.closeErr
 			d.client.rebaseErr = tt.rebaseErr
 
 			for _, key := range tt.keys {

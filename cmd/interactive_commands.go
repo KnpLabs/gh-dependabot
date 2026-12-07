@@ -27,6 +27,11 @@ type mergeDoneMsg struct {
 	rebase *rebaseDoneMsg
 }
 
+type closeDoneMsg struct {
+	number int
+	err    error
+}
+
 type rebaseDoneMsg struct {
 	number int
 	err    error
@@ -57,6 +62,12 @@ func mergePRCmd(client github.Client, number int, method dependabot.MergeMethod,
 			done.rebase = &rebaseDoneMsg{number: number, err: client.RequestRebase(number)}
 		}
 		return done
+	}
+}
+
+func closePRCmd(client github.Client, number int) tea.Cmd {
+	return func() tea.Msg {
+		return closeDoneMsg{number: number, err: client.Close(number)}
 	}
 }
 

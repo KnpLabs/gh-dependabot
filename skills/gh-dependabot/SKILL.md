@@ -22,8 +22,8 @@ If `gh dependabot` prompts for an update, answer `y` and continue the review.
    versions in the PR. Compare the changes with repository usage and the
    upstream evidence. Decide whether the update is compatible. Interpret the
    PR's labels in the context of the repository, even when CI passes.
-4. **Decide and act.** Decide for each PR whether to approve and merge it or
-   leave it open. Carry out the decision within the user's instructions without
+4. **Decide and act.** Approve and merge, close, or leave each PR open.
+   Close confirmed duplicates or obsolete PRs. Act within the user's instructions without
    asking for confirmation. Approve and merge only when the evidence supports
    compatibility, checks pass, the PR is mergeable, and its labels permit the
    action. Pass explicit PR numbers. Verify the reported outcome of each action
