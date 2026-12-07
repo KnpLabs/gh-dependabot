@@ -64,7 +64,7 @@ Both views show line numbers and highlight additions and deletions.
 | `↑` / `↓`       | Scroll the diff                                                  |
 | `[` / `]`       | Go to the previous or next changed file                          |
 | `v`             | Switch between side-by-side and unified views on a wide terminal |
-| `y` / `r` / `n` | Approve, request a rebase, or skip the PR                        |
+| `y` / `r` / `c` / `n` | Approve, request a rebase, close, or skip the PR                        |
 | `Enter` / `q`   | Run the default action shown in the footer, or quit              |
 
 `Enter` approves unless a check is failing, in which case it skips the PR. Use

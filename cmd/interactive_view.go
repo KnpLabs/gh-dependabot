@@ -112,7 +112,7 @@ func (m interactiveModel) shortcutRows(pr dependabot.PullRequest, width int) []s
 	if m.mergeAfterApprove {
 		approveLabel = "Approve & merge"
 	}
-	actions := []string{shortcut(approveKey, approveLabel), shortcut("r", "Rebase"), shortcut(skipKey, "Skip")}
+	actions := []string{shortcut(approveKey, approveLabel), shortcut("r", "Rebase"), shortcut("c", "Close"), shortcut(skipKey, "Skip")}
 	if m.pending > 0 {
 		actions = append(actions, fmt.Sprintf("%s %d in flight", m.spinner.View(), m.pending))
 	}
@@ -247,6 +247,15 @@ func (m interactiveModel) printSummary(w io.Writer) {
 	if len(m.rebaseFailed) > 0 {
 		fmt.Fprintf(w, "Rebase failed (%d):\n", len(m.rebaseFailed))
 		for _, f := range m.rebaseFailed {
+			fmt.Fprintf(w, "  #%d: %v\n", f.number, f.err)
+		}
+	}
+	if len(m.closed) > 0 {
+		fmt.Fprintf(w, "Closed   (%d): %s\n", len(m.closed), joinNumbers(m.closed))
+	}
+	if len(m.closeFailed) > 0 {
+		fmt.Fprintf(w, "Close failed (%d):\n", len(m.closeFailed))
+		for _, f := range m.closeFailed {
 			fmt.Fprintf(w, "  #%d: %v\n", f.number, f.err)
 		}
 	}

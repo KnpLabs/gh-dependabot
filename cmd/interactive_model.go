@@ -19,6 +19,8 @@ type interactiveModel struct {
 	approveFailed     []prFailure
 	merged            []int
 	mergeFailed       []prFailure
+	closed            []int
+	closeFailed       []prFailure
 	rebased           []int
 	rebaseFailed      []prFailure
 	skipped           []int
@@ -161,6 +163,18 @@ func (m interactiveModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
+	case closeDoneMsg:
+		m.pending--
+		if msg.err != nil {
+			m.closeFailed = append(m.closeFailed, prFailure{number: msg.number, err: msg.err})
+		} else {
+			m.closed = append(m.closed, msg.number)
+		}
+		if m.done && m.pending == 0 {
+			return m, tea.Quit
+		}
+		return m, nil
+
 	case rebaseDoneMsg:
 		m.pending--
 		if msg.err != nil {
@@ -224,6 +238,10 @@ func (m interactiveModel) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "n", "N":
 		m.skipped = append(m.skipped, m.prs[m.index].Number)
 		return m, m.advance()
+	case "c", "C":
+		number := m.prs[m.index].Number
+		m.pending++
+		return m, tea.Batch(m.spinner.Tick, closePRCmd(m.client, number), m.advance())
 	case "r", "R":
 		number := m.prs[m.index].Number
 		m.pending++

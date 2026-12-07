@@ -30,6 +30,7 @@ type fakeClient struct {
 	allowed    dependabot.AllowedMergeMethods
 	approveErr map[int]error
 	mergeErr   map[int]error
+	closeErr   map[int]error
 	rebaseErr  map[int]error
 	diffs      map[int]string
 	diffErr    map[int]error
@@ -73,6 +74,11 @@ func (f *fakeClient) Approve(number int) error {
 func (f *fakeClient) Merge(number int, method dependabot.MergeMethod, deleteBranch bool) error {
 	f.calls = append(f.calls, fmt.Sprintf("Merge %d %s deleteBranch=%t", number, method, deleteBranch))
 	return f.mergeErr[number]
+}
+
+func (f *fakeClient) Close(number int) error {
+	f.calls = append(f.calls, fmt.Sprintf("Close %d", number))
+	return f.closeErr[number]
 }
 
 func (f *fakeClient) RequestRebase(number int) error {
