@@ -47,7 +47,7 @@ You can ask Dependabot to rebase its PRs that have conflicts or failing checks:
 gh dependabot rebase [PR's number...]
 ```
 
-You can close specific Dependabot PRs or omit the numbers to close all open Dependabot PRs:
+You can close Dependabot's PR:
 
 ```bash
 gh dependabot close [PR's number...]
